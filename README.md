@@ -4,7 +4,7 @@ Client launcher and dedicated server tool for playing Mount & Blade II: Bannerlo
 
 I made these tools for ease of access. I am not affiliated with the TAOM team. They are here so hosting and playing with friends is easier.
 
-Works with Bannerlord **1.4.8**, TAOM **2.0.29.5** (all four modules), Workshop Coop **0.1.6**, and TAOM.CoopCompat **0.3.25**. TAOM 2.0.27 campaigns do not load on 2.0.29.5, so start a new campaign.
+Works with Bannerlord **1.5.7**, Coop **v0.1.8** and TAOM **2.0.41 or newer**. The tools carry TAOM.CoopCompat for TAOM 2.0.41 and 2.0.42 and install the one that matches your TAOM. Bannerlord **1.4.8** still works with its own set (see below).
 
 ## What it looks like
 
@@ -20,28 +20,42 @@ The Client Launcher Play page. It checks Bannerlord, TAOM and Coop, says what to
 
 The Server Tool Mods page, with the load order and how each mod works in Coop.
 
+## Download
+
 Download the programs from the [latest release](https://github.com/Coodsz/Coodsz-TAOM/releases/latest).
 
-- Players: `Coodsz-TAOM-Client-Launcher-vX.Y.Z.zip` from the latest release
-- The person hosting also downloads `Coodsz-Dedicated-TAOM-Server-Tool-vX.Y.Z.zip` from the latest release
+- `Coodsz-TAOM-Tools-vX.Y.Z.zip` holds both programs, the Client Launcher and the Server Tool
+- Or take only the one you need: `Coodsz-TAOM-Client-Launcher-vX.Y.Z.zip` for players, `Coodsz-Dedicated-TAOM-Server-Tool-vX.Y.Z.zip` for the person hosting
 
-The X.Y.Z is the version number of the latest release. Always take the newest files.
+The X.Y.Z is the version number of the latest release. Always take the newest files. Unzip before you open anything, and give each Coodsz zip its own folder.
 
-Already have the tools? Click **Install update** in the tool when it shows up. It shows a progress bar, then the tool closes and opens again on the new copy. Your saved paths and password stay. The first time you move to a copy that has this button, unzip the new programs over your folder once by hand and choose **Replace**.
+Already have the tools? Click **Install update** in the tool when it shows up. It shows a progress bar, then the tool closes and opens again on the new copy. Your saved paths and password stay.
 
-You need your own legal Steam copy of Bannerlord 1.4.8, the TAOM 2.0.29.5 modules, Workshop Coop 0.1.6, and the matching TAOM.CoopCompat 0.3.25 zip. Those are not included here.
+## What you need
 
-Every player downloads `TAOM-Coop-v0.3.25-CompatOnly-CLIENT-PLAYTEST-1675bea7-a2ac41c2-r2.zip` and leaves it zipped, anywhere on this PC, including the Desktop. Do not copy it into Bannerlord yourself. **Install or repair TAOM** in the client launcher finds it and puts TAOM.CoopCompat into the game's Modules folder. The host also downloads `TAOM-Coop-v0.3.25-CompatOnly-HOST-OPERATOR-1675bea7-a2ac41c2-r2.zip` and leaves it zipped anywhere on this PC, including the Desktop. **Prepare server** finds it there.
+You need your own legal Steam copy of Bannerlord. Everyone uses the same Bannerlord, Coop and TAOM versions as the host. None of these are included here.
 
-Download TAOM 2.0.29.5 from ModDB and leave that zip anywhere on the PC: https://www.moddb.com/mods/tales-from-the-age-of-men/downloads/taom-public-2-0-29-5
+**Bannerlord 1.5.7**
+- Coop v0.1.8 from Coop's GitHub release (it is not on the Steam Workshop): https://github.com/Bannerlord-Coop-Team/BannerlordCoop/releases/tag/v0.1.8
+- Players unzip `BannerlordCoop-v0.1.8.zip` so `SubModule.xml` sits in `Modules\Coop` inside the Bannerlord folder
+- The host also gets the Coop v0.1.8 dedicated server, linked in `manifest.json` on that same release, and clicks **Prepare server** in the Server Tool
+- TAOM 2.0.41 or newer. The public TAOM 2.0.42 download includes Armory 2.0.41, so keep that Armory folder
+- **Install or repair TAOM** in the Client Launcher installs the matching TAOM.CoopCompat. You don't download it yourself
+
+**Bannerlord 1.4.8**
+- TAOM 2.0.29.5 (all four modules), Coop 0.1.6 and TAOM.CoopCompat 0.3.25
+- Coop 0.1.6 comes from Coop's GitHub release, since the Workshop has a newer Coop: https://github.com/Bannerlord-Coop-Team/BannerlordCoop/releases/tag/v0.1.6
+- The tools have TAOM.CoopCompat 0.3.25 built in
 
 Install the .NET 8 Desktop Runtime, x64, if Windows asks for it: https://dotnet.microsoft.com/download/dotnet/8.0
 
-The client launcher clears the Windows download mark on the mod DLLs by itself before every launch. The **Unblock DLLs** button is still in **More tools**, and turns red when Windows blocks a DLL. **Open client logs** (also in **More tools**) opens Coop_client.log and a dated client-action.log copy. **Save logs for help** packs Coop_client.log, client-action.log, the activity log, crash reports, engine logs, TAOM.CoopCompat logs, and the crash dump when present. Saves are left out, and addresses, Steam IDs and passwords are removed from the text files. On the server tool, **Save all logs to one zip** does the same for the host logs.
+## How to play and host
 
-On the host tool, wait until the log says **SERVING**. Closing the host and opening it again still shows SERVING when that server is still running. **Open server logs** highlights a dated `host-action-*.log` copy for Discord.
+The full steps to install, join and host are in [Coodsz-TAOM-Instructions.txt](Coodsz-TAOM-Instructions.txt), and the same steps are in `README.-.Instructions.txt` in each release (**PART 1** for players, **PART 2** for hosts).
 
-How to install, join, and host is in `Coodsz-TAOM-Instructions.txt`, and the same steps are in `README.-.Instructions.txt` in each release (**PART 1** through **PART 3**).
+The Client Launcher clears the Windows download mark on the mod DLLs by itself before every launch. If the game closes, click **Send crash report** on the red bar, or **Send my logs** any time. You see every file first, and addresses, Steam IDs and passwords are removed from the text files.
+
+On the Server Tool, wait until the log says **SERVING**. Closing the Server Tool and opening it again still shows SERVING when that server is still running.
 
 
 ## License
