@@ -1,13 +1,14 @@
-// The TAOM, AD1259 and Burning Empires community lists: counts the approved mod reports of one tool
+// The TAOM, AD1259, Burning Empires and Realm of Thrones community lists: counts the approved mod reports of one tool
 // into its list file and writes MODS.md, the readable page, in that tool's repository:
 //   --list taom    (default) compat/taom-mod-compat.json in Coodsz/Coodsz-TAOM
 //   --list ad1259  compat/ad1259-mod-compat.json in Coodsz/Coodsz-AD1259 (the fixed AD1259 pack)
 //   --list be      compat/be-mod-compat.json in Coodsz/Coodsz-BurningEmpires
+//   --list rot     compat/rot-mod-compat.json in Coodsz/Coodsz-RealmOfThrones
 //
 // The reports are the one click reports the tools send through server/mod-reports-worker
-// (labels mod-compat, mod-report, pending and taom, ad1259 or be; they count once pending is removed,
+// (labels mod-compat, mod-report, pending and taom, ad1259, be or rot; they count once pending is removed,
 // by Coodsz or by the hourly auto approval, auto-approve-reports.mjs) and the tool's issue form
-// (labels mod-compat and taom, ad1259 or be, taom-compat/, ad1259-compat/ and be-compat/
+// (labels mod-compat and taom, ad1259, be or rot, taom-compat/, ad1259-compat/, be-compat/ and rot-compat/
 // .github/ISSUE_TEMPLATE/mod-compat.yml in the launcher repository). Reading the issues and picking the latest vote per
 // person and mod is the same as the Coop and Friends tally (collectReports in tally-mod-compat.mjs):
 // pending, invalid and spam reports do not count.
@@ -19,16 +20,17 @@
 //   broken      players who said it is broken
 //   clientOnly  players who said it only needs to be on the players' PCs (issue form only)
 //   lastReport  the day of the newest counted report, YYYY-MM-DD
+//   played      the mod, Coop and Bannerlord versions of the newest counted report (newestReport)
 // An entry with no counted report has none of them. Reported mods that are not on the list go
 // into a separate "community" array next to "mods" with the same count fields, so the tools,
 // which read only "mods", never show a badge Coodsz did not give. The TAOM tools skip fields
-// they do not know (System.Text.Json), so schemaVersion stays 2, and the BE tools read the BE file
-// the same way. No tool reads the AD1259 file yet.
+// they do not know (System.Text.Json), so schemaVersion stays 2, and the BE and RoT tools read their
+// files the same way. No tool reads the AD1259 file yet.
 //
 // Every run counts all reports again; running twice on the same input gives the same files.
 //
 // Usage:
-//   node tally-taom-compat.mjs [--list taom|ad1259|be] [--file <list file>] [--page MODS.md] [--issues fixture.json] [--dry-run]
+//   node tally-taom-compat.mjs [--list taom|ad1259|be|rot] [--file <list file>] [--page MODS.md] [--issues fixture.json] [--dry-run]
 //   node tally-taom-compat.mjs --page-only [--list ...] [--file ...] [--page ...]   (only writes MODS.md from the file as it is)
 //
 // Without --issues the issues come from the GitHub API (GITHUB_TOKEN and GITHUB_REPOSITORY).
@@ -37,13 +39,14 @@
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { collectReports, fetchIssues, mdCell, mdModLink, countsText, writeIfChanged, TAOM_LABEL, AD1259_LABEL, NOT_CHECKED } from './tally-mod-compat.mjs';
+import { collectReports, fetchIssues, mdCell, mdModLink, newestReport, playersText, playedText, renderListPage, withV, writeIfChanged, TAOM_LABEL, AD1259_LABEL, BE_LABEL, NOT_CHECKED } from './tally-mod-compat.mjs';
 
 export { NOT_CHECKED };
-export const COUNT_KEYS = ['works', 'broken', 'clientOnly', 'lastReport'];
+export const COUNT_KEYS = ['works', 'broken', 'clientOnly', 'lastReport', 'played'];
 export const REPORT_FORM_URL = 'https://github.com/Coodsz/Coodsz-TAOM/issues/new?template=mod-compat.yml';
 export const AD1259_REPORT_FORM_URL = 'https://github.com/Coodsz/Coodsz-AD1259/issues/new?template=mod-compat.yml';
 export const BE_REPORT_FORM_URL = 'https://github.com/Coodsz/Coodsz-BurningEmpires/issues/new?template=mod-compat.yml';
+export const ROT_REPORT_FORM_URL = 'https://github.com/Coodsz/Coodsz-RealmOfThrones/issues/new?template=mod-compat.yml';
 
 // The plain words for each TAOM tag, in the order MODS.md lists them.
 export const STATUS = [
@@ -81,7 +84,9 @@ function setCounts(entry, c) {
   entry.works = c.works;
   entry.broken = c.broken;
   if (c.clientOnly) entry.clientOnly = c.clientOnly;
-  if (c.lastReport) entry.lastReport = c.lastReport;
+  const { lastReport, played } = newestReport(c.reports);
+  if (lastReport) entry.lastReport = lastReport;
+  if (played) entry.played = played;
 }
 
 /**
@@ -100,12 +105,11 @@ export function applyTaomTally(doc, reports) {
       target = community.get(key) ?? { id: r.modId, name: r.modName ?? r.modId };
       community.set(key, target);
     }
-    const c = counts.get(target) ?? { works: 0, broken: 0, clientOnly: 0, lastReport: '' };
+    const c = counts.get(target) ?? { works: 0, broken: 0, clientOnly: 0, reports: [] };
+    c.reports.push(r);
     if (r.result === 'works' || r.result === 'workswith') c.works++;
     else if (r.result === 'broken') c.broken++;
     else if (r.result === 'clientonly') c.clientOnly++;
-    const day = String(r.created ?? '').slice(0, 10);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day > c.lastReport) c.lastReport = day;
     counts.set(target, c);
   }
   for (const m of doc.mods) setCounts(m, counts.get(m));
@@ -152,14 +156,9 @@ export function statusText(tag, statuses) {
   return statuses.find(([t]) => t === keyOf(tag))?.[1] ?? NOT_CHECKED;
 }
 
-const statusRank = (tag, statuses) => { const i = statuses.findIndex(([t]) => t === keyOf(tag)); return i < 0 ? statuses.length : i; };
-
-const modCell = e => mdModLink(e.name || e.id || e.workshopId, e.workshopId, e.nexusId);
-
-export function playersCell(e) {
-  if (e.works === undefined && e.broken === undefined && !e.clientOnly) return '';
-  return countsText(e.works, e.broken, e.clientOnly);
-}
+// What a row is called: the tools accept an entry with only a Workshop id.
+const nameOf = e => String(e.name || e.id || e.workshopId || '');
+const modCell = e => mdModLink(nameOf(e), e.workshopId, e.nexusId);
 
 /** The day Coodsz checked it himself: in Coop, or with the automatic server load test. */
 export function checkedCell(e) {
@@ -170,12 +169,29 @@ export function checkedCell(e) {
   return '';
 }
 
-const versionsOf = (doc, first) => [first, doc.game && `Bannerlord ${doc.game}`, doc.coop && `Coop ${doc.coop}`].filter(Boolean).join(', ');
+/** What each TAOM tag (STATUS) means for one game; the BE and RoT lists use the same tags. */
+const tagMeanings = game => ({
+  safe: `Tested in Coop by Coodsz, a ${game} server with a player joining.`,
+  everyone: 'Works, but the host and every player need the same version.',
+  loads: `Passed the automatic server load test of the ${game} server tool. Joining was not tested.`,
+  reported: `Reported working in ${game} singleplayer, not tested in Coop yet.`,
+  risky: `Can work, but it changes campaign logic or battles, or is not tested with ${game} yet. The note says why.`,
+  broken: `Known to break ${game} or Coop. Leave it off.`,
+});
+
+/** The report text of a tool whose report button sits on the Logs and help page. */
+const logsPageReport = (tool, formUrl) => [
+  `Click **Report a mod** on the Logs and help page of the Coodsz ${tool} Client Launcher (or **Report** on the bar after a`,
+  'game) and pick Works or Broken for each mod. No GitHub account is needed. A report counts here about a',
+  'day later.',
+  `With a GitHub account you can also use the [report form](${formUrl}).`,
+];
 
 /**
- * What differs between the lists: the file kind, where it sits, which reports count, the tags,
- * the text on top of MODS.md and the table columns. keepOrder lists the hand entries of one status
- * in the file's order (the AD1259 load order) instead of by name.
+ * What differs between the lists: the file kind, where it sits, which reports count, the tags and
+ * what they mean, the game and its version field, the repository the tools are released in and the
+ * text of the page. keepOrder lists the hand entries of one status in the file's order (the AD1259
+ * load order) instead of by name.
  */
 export const LISTS = {
   taom: {
@@ -185,41 +201,12 @@ export const LISTS = {
     leaveOut: [AD1259_LABEL],
     statuses: STATUS,
     keepOrder: false,
-    intro: doc => {
-      const versions = versionsOf(doc, doc.taom && `TAOM ${doc.taom}`);
-      return [
-        '# TAOM mod list',
-        '',
-        `Which mods work with TAOM in Coop${versions ? ` (${versions})` : ''}. This page is made from`,
-        '[compat/taom-mod-compat.json](compat/taom-mod-compat.json), the list the Coodsz TAOM tools show,',
-        'and is written again on its own whenever a player report is counted.',
-        ...(doc.stackNote ? ['', doc.stackNote] : []),
-        '',
-        '## What the statuses mean',
-        '',
-        'The status is set by hand by Coodsz. Player reports never change it; they show in the Players column.',
-        '',
-        '- **Works**: tested in Coop by Coodsz, a TAOM server with a player joining.',
-        '- **Everyone needs it**: works, but the host and every player need the same version.',
-        '- **Loads**: passed the automatic server load test of the TAOM server tool. Joining was not tested.',
-        '- **Reported working**: reported working in TAOM singleplayer, not tested in Coop yet.',
-        '- **Risky**: can work, but it changes campaign logic or battles, or is not tested with TAOM yet. The note says why.',
-        '- **Broken**: known to break TAOM or Coop. Leave it off.',
-        `- **${NOT_CHECKED}**: players reported it, Coodsz has not checked it.`,
-        '',
-        '**Players** counts the players who reported it works or is broken. **Checked by Coodsz** is the day',
-        'Coodsz tested it himself.',
-        '',
-        '## How to report a mod',
-        '',
-        'Click **Report a mod** on the Logs and help page of the Coodsz TAOM Client Launcher (or **Report** on the bar after a',
-        'game) and pick Works or Broken for each mod. No GitHub account is needed. A report counts here about a',
-        'day later.',
-        `With a GitHub account you can also use the [report form](${REPORT_FORM_URL}).`,
-      ];
-    },
-    header: '| Mod | Status | Players | Checked by Coodsz | Note |',
-    row: (e, status) => `| ${modCell(e)} | ${status} | ${playersCell(e)} | ${checkedCell(e)} | ${mdCell(e.note)} |`,
+    game: 'TAOM',
+    versionKey: 'taom',
+    repo: 'Coodsz-TAOM',
+    meanings: () => tagMeanings('TAOM'),
+    about: ['Which mods work with TAOM in Coop, checked by Coodsz and reported by players. The Coodsz TAOM tools show the same list.'],
+    report: logsPageReport('TAOM', REPORT_FORM_URL),
   },
   ad1259: {
     kind: 'CoodszAd1259Compat',
@@ -228,41 +215,21 @@ export const LISTS = {
     leaveOut: [TAOM_LABEL],
     statuses: AD1259_STATUS,
     keepOrder: true,
-    intro: doc => {
-      const versions = versionsOf(doc, doc.ad1259 && `AD1259 ${doc.ad1259}`);
-      return [
-        '# AD1259 mod list',
-        '',
-        `The mods of the AD1259 Coop pack${versions ? ` (${versions})` : ''} and what players report about them.`,
-        'This page is made from [compat/ad1259-mod-compat.json](compat/ad1259-mod-compat.json) and is written',
-        'again on its own whenever a player report is counted.',
-        '',
-        'The server and every player need exactly the pack mods, in these versions and in this order. The Coodsz',
-        'AD1259 Client Launcher checks them and Get it opens each mod\'s page.',
-        '',
-        '## What the statuses mean',
-        '',
-        'The status is set by hand by Coodsz. Player reports never change it; they show in the Players column.',
-        '',
-        `- **In the pack**: part of the AD1259 pack, tested together on a Coop dedicated server with players joining${dayOf(doc.tested) ? ` (${doc.tested})` : ''}. Every PC needs it.`,
-        '- **Works**: an extra mod Coodsz tested with the pack in Coop.',
-        '- **Risky**: an extra mod that can work with the pack, but the note says what to watch for.',
-        '- **Broken**: known to break the pack or Coop. Leave it off.',
-        `- **${NOT_CHECKED}**: players reported it, Coodsz has not checked it.`,
-        '',
-        '**Players** counts the players who reported it works, is broken or is client only. A Broken report on',
-        'a pack mod mostly says which mod a crash named. **Last report** is the day of the newest counted report.',
-        '',
-        '## How to report a mod',
-        '',
-        'Click **Report a mod** on the Logs and help page of the Coodsz AD1259 Client Launcher (or **Report** on the bar after a',
-        'game) and pick Works or Broken for each mod. No GitHub account is needed. A report counts here about a',
-        'day later.',
-        `With a GitHub account you can also use the [report form](${AD1259_REPORT_FORM_URL}).`,
-      ];
-    },
-    header: '| Mod | Status | Version | Players | Last report | Note |',
-    row: (e, status) => `| ${modCell(e)} | ${status} | ${mdCell(e.version)} | ${playersCell(e)} | ${dayOf(e.lastReport)} | ${mdCell(e.note)} |`,
+    game: 'AD1259',
+    versionKey: 'ad1259',
+    repo: 'Coodsz-AD1259',
+    meanings: doc => ({
+      pack: `Part of the AD1259 pack, tested together on a Coop dedicated server with players joining${dayOf(doc.tested) ? ` (${doc.tested})` : ''}. Every PC needs it, in the version shown.`,
+      safe: 'An extra mod Coodsz tested with the pack in Coop.',
+      risky: 'An extra mod that can work with the pack, but the note says what to watch for.',
+      broken: 'Known to break the pack or Coop. Leave it off.',
+    }),
+    about: [
+      'The mods of the AD1259 Coop pack and what players report about them. The server and every player need',
+      'exactly the pack mods, in these versions and in this order. The Coodsz AD1259 Client Launcher checks them',
+      'and Get it opens each mod\'s page. A Broken report on a pack mod mostly says which mod a crash named.',
+    ],
+    report: logsPageReport('AD1259', AD1259_REPORT_FORM_URL),
   },
   be: {
     kind: 'CoodszBeCompat',
@@ -272,41 +239,31 @@ export const LISTS = {
     // The same tags as the TAOM list, which the BE tools read the same way.
     statuses: STATUS,
     keepOrder: false,
-    intro: doc => {
-      const versions = versionsOf(doc, doc.be && `Burning Empires ${doc.be}`);
-      return [
-        '# Burning Empires mod list',
-        '',
-        `Which mods work with Burning Empires in Coop${versions ? ` (${versions})` : ''}. This page is made from`,
-        '[compat/be-mod-compat.json](compat/be-mod-compat.json), the list the Coodsz Burning Empires tools show,',
-        'and is written again on its own whenever a player report is counted.',
-        ...(doc.stackNote ? ['', doc.stackNote] : []),
-        '',
-        '## What the statuses mean',
-        '',
-        'The status is set by hand by Coodsz. Player reports never change it; they show in the Players column.',
-        '',
-        '- **Works**: tested in Coop by Coodsz, a Burning Empires server with a player joining.',
-        '- **Everyone needs it**: works, but the host and every player need the same version.',
-        '- **Loads**: passed the automatic server load test of the Burning Empires server tool. Joining was not tested.',
-        '- **Reported working**: reported working in Burning Empires singleplayer, not tested in Coop yet.',
-        '- **Risky**: can work, but it changes campaign logic or battles, or is not tested with Burning Empires yet. The note says why.',
-        '- **Broken**: known to break Burning Empires or Coop. Leave it off.',
-        `- **${NOT_CHECKED}**: players reported it, Coodsz has not checked it.`,
-        '',
-        '**Players** counts the players who reported it works or is broken. **Checked by Coodsz** is the day',
-        'Coodsz tested it himself.',
-        '',
-        '## How to report a mod',
-        '',
-        'Click **Report a mod** on the Logs and help page of the Coodsz Burning Empires Client Launcher (or **Report** on the bar after a',
-        'game) and pick Works or Broken for each mod. No GitHub account is needed. A report counts here about a',
-        'day later.',
-        `With a GitHub account you can also use the [report form](${BE_REPORT_FORM_URL}).`,
-      ];
-    },
-    header: '| Mod | Status | Players | Checked by Coodsz | Note |',
-    row: (e, status) => `| ${modCell(e)} | ${status} | ${playersCell(e)} | ${checkedCell(e)} | ${mdCell(e.note)} |`,
+    game: 'Burning Empires',
+    versionKey: 'be',
+    repo: 'Coodsz-BurningEmpires',
+    meanings: () => tagMeanings('Burning Empires'),
+    about: ['Which mods work with Burning Empires in Coop, checked by Coodsz and reported by players. The Coodsz Burning Empires tools show the same list.'],
+    report: logsPageReport('Burning Empires', BE_REPORT_FORM_URL),
+  },
+  rot: {
+    kind: 'CoodszRotCompat',
+    file: 'compat/rot-mod-compat.json',
+    // Every report in the RoT repository is a RoT one, so TAOM, AD1259 and BE reports are left out.
+    leaveOut: [TAOM_LABEL, AD1259_LABEL, BE_LABEL],
+    // The same tags as the TAOM list, which the RoT tools read the same way.
+    statuses: STATUS,
+    keepOrder: false,
+    game: 'Realm of Thrones',
+    versionKey: 'rot',
+    repo: 'Coodsz-RealmOfThrones',
+    meanings: () => tagMeanings('Realm of Thrones'),
+    about: ['Which mods work with Realm of Thrones in Coop, checked by Coodsz and reported by players. The Coodsz Realm of Thrones tools show the same list.'],
+    report: [
+      'Click **Report** next to a mod on the Mods page of the Coodsz Realm of Thrones Client Launcher or Server Tool',
+      'and pick Works or Broken. No GitHub account is needed. A report counts here about a day later.',
+      `With a GitHub account you can also use the [report form](${ROT_REPORT_FORM_URL}).`,
+    ],
   },
 };
 
@@ -318,24 +275,40 @@ export function listOf(doc) {
 /** The whole MODS.md page from the list file. Only depends on the file, so it is the same every run. */
 export function renderModsPage(doc, list = listOf(doc)) {
   const { statuses } = list;
-  const name = e => e.name || e.id;
-  const rows = [
-    ...(doc.mods ?? []).map((e, i) => ({ e, i, hand: true, rank: statusRank(e.tag, statuses), status: statusText(e.tag, statuses) })),
-    ...(doc.community ?? []).map((e, i) => ({ e, i, hand: false, rank: statuses.length + 1, status: NOT_CHECKED })),
-  ].sort((a, b) => a.rank - b.rank
-    || (list.keepOrder && a.hand && b.hand ? a.i - b.i : name(a.e).localeCompare(name(b.e), 'en', { sensitivity: 'base' })));
-
-  const out = [
-    ...list.intro(doc),
-    '',
-    list.header,
-    list.header.replace(/[^|]+/g, ' --- '),
-    ...rows.map(({ e, status }) => list.row(e, status)),
-    '',
-    `${rows.length} mods${doc.updated ? `. List updated ${doc.updated}` : ''}.`,
-    '',
+  // renderListPage groups the rows by status, so only the order inside a status is set here.
+  const byName = (a, b) => nameOf(a).localeCompare(nameOf(b), 'en', { sensitivity: 'base' });
+  const hand = list.keepOrder ? [...(doc.mods ?? [])] : [...(doc.mods ?? [])].sort(byName);
+  const sorted = [
+    ...hand.map(e => ({ e, status: statusText(e.tag, statuses) })),
+    ...[...(doc.community ?? [])].sort(byName).map(e => ({ e, status: NOT_CHECKED })),
   ];
-  return out.join('\n');
+  const meanings = list.meanings(doc);
+  return renderListPage({
+    title: `${list.game} mod list`,
+    about: [...list.about, `This page is written again on its own from [${list.file}](${list.file}) whenever a player report is counted.`],
+    setup: [
+      ['Bannerlord', mdCell(withV(String(doc.game ?? '').trim()))],
+      ['Coop', mdCell(withV(String(doc.coop ?? '').trim()))],
+      [list.game, mdCell(withV(String(doc[list.versionKey] ?? '').trim()))],
+      ['Tools', `[Coodsz ${list.game} tools](https://github.com/Coodsz/${list.repo}/releases/latest)`],
+    ],
+    setupNote: doc.stackNote ? mdCell(doc.stackNote) : '',
+    statuses: [
+      ...statuses.map(([tag, word]) => [word, meanings[tag] ?? '']),
+      [NOT_CHECKED, 'Players reported it, Coodsz has not checked it.'],
+    ],
+    rows: sorted.map(({ e, status }) => ({
+      status,
+      mod: modCell(e),
+      version: mdCell(e.version),
+      players: playersText(e),
+      played: playedText(e.played),
+      checked: checkedCell(e),
+      note: mdCell(e.note),
+    })),
+    report: list.report,
+    updated: dayOf(doc.updated),
+  });
 }
 
 // ---- Entry point --------------------------------------------------------
