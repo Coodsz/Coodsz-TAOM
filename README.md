@@ -1,5 +1,7 @@
 # Coodsz TAOM
 
+> **These tools have moved.** Haterade and the TAOM team now release the TAOM Server Tool and Client Launcher. Get the newest version from the [TAOM team's release page](https://github.com/haterade22/TAOM-CoopTools-Releases/releases). Bug reports for TAOM in Coop go there too. The releases here are older versions.
+
 Client launcher and dedicated server tool for playing Mount & Blade II: Bannerlord with TAOM and Coop.
 
 I made these tools for ease of access. I am not affiliated with the TAOM team. They are here so hosting and playing with friends is easier.
