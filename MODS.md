@@ -12,7 +12,7 @@ This page is written again on its own from [compat/taom-mod-compat.json](compat/
 | **TAOM** | v2.0.29.5 |
 | **Tools** | [Coodsz TAOM tools](https://github.com/Coodsz/Coodsz-TAOM/releases/latest) |
 
-TAOM 2.0.41+ works on Bannerlord 1.5.7 with Coop v0.1.8 and Coodsz TAOM Tools v1.2.18 or newer. The statuses below describe the 1.4.8 stack unless its note names another Bannerlord version.
+TAOM 2.0.41+ works on Bannerlord 1.5.7 with Coop v0.1.8 and Coodsz TAOM Tools v1.2.18 or newer. Each status below is for the 1.4.8 stack unless the mod's note names another Bannerlord version.
 
 ## Statuses
 
