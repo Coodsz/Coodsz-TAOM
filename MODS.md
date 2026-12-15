@@ -22,9 +22,9 @@ TAOM 2.0.41+ works on Bannerlord 1.5.7 with Coop v0.1.8 and Coodsz TAOM Tools v1
 | [Everyone needs it](#everyone-needs-it) | 9 | Works, but the host and every player need the same version. |
 | [Loads](#loads) | 6 | Passed the automatic server load test of the TAOM server tool. Joining was not tested. |
 | [Reported working](#reported-working) | 7 | Reported working in TAOM singleplayer, not tested in Coop yet. |
-| [Risky](#risky) | 58 | Can work, but it changes campaign logic or battles, or is not tested with TAOM yet. The note says why. |
+| [Risky](#risky) | 59 | Can work, but it changes campaign logic or battles, or is not tested with TAOM yet. The note says why. |
 | [Broken](#broken) | 6 | Known to break TAOM or Coop. Leave it off. |
-| [Not checked yet](#not-checked-yet) | 5 | Players reported it, Coodsz has not checked it. |
+| [Not checked yet](#not-checked-yet) | 4 | Players reported it, Coodsz has not checked it. |
 
 **Players** is how many players reported the mod works, is broken or is client only, and the day of the newest report.
 **Checked by Coodsz** is the Coop version or the day Coodsz checked the mod.
@@ -134,6 +134,7 @@ TAOM 2.0.41+ works on Bannerlord 1.5.7 with Coop v0.1.8 and Coodsz TAOM Tools v1
 | [Stamina](https://www.nexusmods.com/mountandblade2bannerlord/mods/7933) |  | 2026-10-18 (server load test) | Ulfkarl's stamina system. TAOM players use it with Warbandlord. Changes battles. In Coop battles that can go out of step. Passed the automatic server load test on 2026-10-18 with version v1.5.9. Joining was not tested. |
 | TAOM AI Frontier - Immersion |  |  | On a TAOM singleplayer list. Changes campaign AI. In Coop that can put players out of step. |
 | [TAOM AI Influence Patch](https://www.nexusmods.com/mountandblade2bannerlord/mods/13207) |  | 2026-10-18 (server load test) | One of the TAOM Compatibility Patches. Needs AI Influence. Changes campaign logic. In Coop that can put players out of step. The host and every player need the same patches. Passed the automatic server load test on 2026-10-18 with version v0.1.1. Joining was not tested. |
+| TAOM AIO Compatibility Patch |  |  | Fixes for other mods running with TAOM, one switch per mod in its MCM settings. Made for Bannerlord 1.5.7 and TAOM 2.0.39 to 2.0.41, so it does not work on 1.4.8. Get it from github.com/MinimalCash63/TAOM-AIO-Compat. Keep it after TAOM and Dual Wield and above the other mods it fixes, which Auto sort does. The host and every player need the same version and the same switches. Its Limitless switch does nothing in Coop. Not tested in Coop with these tools. |
 | [TAOM Diplomacy Patch](https://www.nexusmods.com/mountandblade2bannerlord/mods/13207) |  | 2026-10-18 (server load test) | One of the TAOM Compatibility Patches. Needs Diplomacy (Bannerlord.Diplomacy), which TAOM players report broken with TAOM because the game keeps loading forever. The host and every player need the same patches. Passed the automatic server load test on 2026-10-18 with version v1.0.4. Joining was not tested. |
 | [TAOM Fourberie Patch](https://www.nexusmods.com/mountandblade2bannerlord/mods/13207) |  | 2026-10-18 (server load test) | One of the TAOM Compatibility Patches. Needs Fourberie. Changes battles. In Coop battles that can go out of step. The host and every player need the same patches. Passed the automatic server load test on 2026-10-18 with version v1.0.3. Joining was not tested. |
 | [TAOM RBM Patch](https://www.nexusmods.com/mountandblade2bannerlord/mods/13207) |  | 2026-10-18 (server load test) | One of the TAOM Compatibility Patches. The TAOM developer updated it for 2.0.29.5 and says it still needs balancing. Needs Realistic Battle Mod (RBM). The host and every player need the same patches. Passed the automatic server load test on 2026-10-18 with version v1.0.8. Joining was not tested. |
@@ -160,7 +161,6 @@ TAOM 2.0.41+ works on Bannerlord 1.5.7 with Coop v0.1.8 and Coodsz TAOM Tools v1
 | Mod | Players | Checked by Coodsz | Note |
 | --- | --- | --- | --- |
 | Arabization | 1 works, 0 broken<br>last 2026-10-30 |  |  |
-| TAOM AIO Compatibility Patch |  |  | Fixes for other mods running with TAOM, one switch per mod in its MCM settings. Made for Bannerlord 1.5.7 and TAOM 2.0.39 to 2.0.41, so it does not work on 1.4.8. Get it from github.com/MinimalCash63/TAOM-AIO-Compat. Keep it after TAOM and Dual Wield and above the other mods it fixes, which Auto sort does. The host and every player need the same version and the same switches. Its Limitless switch does nothing in Coop. Not tested in Coop with these tools. |
 | Titular Governor | 1 works, 0 broken<br>last 2026-10-27 |  |  |
 | Troop Sorting | 1 works, 0 broken<br>last 2026-11-02 |  |  |
 | UI Mount Types Summary | 1 works, 0 broken<br>last 2026-10-27 |  |  |
