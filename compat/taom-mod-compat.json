@@ -4,7 +4,7 @@
   "taom": "2.0.29.5",
   "game": "v1.4.8",
   "coop": "v0.1.6",
-  "updated": "2026-10-18",
+  "updated": "2026-12-15",
   "stackNote": "TAOM 2.0.41+ works on Bannerlord 1.5.7 with Coop v0.1.8 and Coodsz TAOM Tools v1.2.18 or newer. The add-on verdicts below still describe the 1.4.8 stack.",
   "mods": [
     { "id": "BetterExceptionWindow", "name": "Better Exception Window", "workshopId": "2875478172", "tag": "safe", "class": "A", "source": "coodsz-coop", "checked": "2026-10-18", "note": "Shows a readable crash window. It needs Harmony, which TAOM Dependencies already has." },
@@ -17,8 +17,8 @@
     { "id": "PerformanceOptimizer", "name": "Performance Optimizer", "workshopId": "3719370392", "tag": "risky", "class": "A", "source": "server-loads", "checked": "2026-10-18", "note": "Needs Harmony and MCM. Test it on its own first. Passed the automatic server load test on 2026-10-18 with version v1.6.0. Joining was not tested." },
     { "id": "RTSCamera", "name": "RTS Camera", "workshopId": "3747725551", "tag": "safe", "class": "D", "source": "coodsz-coop", "checked": "2026-10-18", "note": "Camera and battle orders. TAOM players found it works at the very bottom of the load order, after its Harmony link is removed, which the TAOM dependency fix does. One TAOM player saw an endless loading screen when going into battle with a wounded hero.", "works": 1, "broken": 1, "lastReport": "2026-11-12" },
     { "id": "RTSCamera.CommandSystem", "name": "RTS Camera Command System", "workshopId": "3747771970", "tag": "safe", "class": "D", "source": "coodsz-coop", "checked": "2026-10-18", "note": "Needs RTS Camera. Keep it at the very bottom, right after RTS Camera.", "works": 1, "broken": 1, "lastReport": "2026-11-12" },
-    { "id": "CoopModPatch", "name": "CoopModPatch", "workshopId": "3786391685", "tag": "broken", "class": "C", "hasServerBuild": true, "source": "coodsz-notes", "checked": "2026-12-15", "note": "CoopModPatch is abandoned and broken. Improved Garrisons is broken without it. Source: Coodsz, 2026-12-15.", "works": 0, "broken": 2, "lastReport": "2026-11-11" },
-    { "id": "ImprovedGarrisons", "name": "Improved Garrisons", "workshopId": "2859265386", "tag": "broken", "class": "C", "hasServerBuild": true, "source": "coodsz-notes", "checked": "2026-12-15", "note": "Broken. It needs CoopModPatch, which is abandoned and broken. Source: Coodsz, 2026-12-15." },
+    { "id": "CoopModPatch", "name": "CoopModPatch", "workshopId": "3786391685", "tag": "broken", "class": "C", "hasServerBuild": true, "source": "coodsz-notes", "checked": "2026-12-15", "note": "CoopModPatch is abandoned and broken. Improved Garrisons is broken without it. Coodsz, 2026-12-15.", "works": 0, "broken": 2, "lastReport": "2026-11-11" },
+    { "id": "ImprovedGarrisons", "name": "Improved Garrisons", "workshopId": "2859265386", "tag": "broken", "class": "C", "hasServerBuild": true, "source": "coodsz-notes", "checked": "2026-12-15", "note": "Broken. It needs CoopModPatch, which is abandoned and broken. Coodsz, 2026-12-15." },
     { "id": "PlayerSettlement", "name": "Player Settlement", "workshopId": "3720376888", "tag": "risky", "class": "C", "source": "server-loads", "checked": "2026-10-18", "note": "Works in Coop with PSCoopBridge and AgricultureEstate. Not tested with TAOM yet. Passed the automatic server load test on 2026-10-18 with version v7.5.0. Joining was not tested." },
     { "id": "PSCoopBridge", "name": "PSCoopBridge", "workshopId": "", "tag": "risky", "class": "C", "hasServerBuild": true, "source": "server-loads", "checked": "2026-10-18", "note": "Comes with the launcher. Needs Coop, Player Settlement and AgricultureEstate. Not tested with TAOM yet. Passed the automatic server load test on 2026-10-18 with version v0.17.6. Joining was not tested." },
     { "id": "AgricultureEstate", "name": "AgricultureEstate", "workshopId": "2880158010", "tag": "risky", "class": "C", "source": "server-loads", "checked": "2026-10-18", "note": "Needed by PSCoopBridge. Not tested with TAOM yet. Passed the automatic server load test on 2026-10-18 with version v1.4.7.2. Joining was not tested." },
@@ -108,6 +108,7 @@
     { "id": "Arabization", "name": "Arabization", "works": 1, "broken": 0, "lastReport": "2026-10-30" },
     { "id": "TitularGovernor", "name": "Titular Governor", "works": 1, "broken": 0, "lastReport": "2026-10-27" },
     { "id": "TroopSort", "name": "Troop Sorting", "works": 1, "broken": 0, "lastReport": "2026-11-02" },
-    { "id": "Bannerlord.HorseSummary", "name": "UI Mount Types Summary", "works": 1, "broken": 0, "lastReport": "2026-10-27" }
+    { "id": "Bannerlord.HorseSummary", "name": "UI Mount Types Summary", "works": 1, "broken": 0, "lastReport": "2026-10-27" },
+    { "id": "TAOM_AIO_Compat", "name": "TAOM AIO Compatibility Patch", "workshopId": "", "tag": "risky", "class": "C", "source": "taom-discord", "checked": "2026-11-21", "note": "Fixes for other mods running with TAOM, one switch per mod in its MCM settings. Made for Bannerlord 1.5.7 and TAOM 2.0.39 to 2.0.41, so it does not work on 1.4.8. Get it from github.com/MinimalCash63/TAOM-AIO-Compat. Keep it after TAOM and Dual Wield and above the other mods it fixes, which Auto sort does. The host and every player need the same version and the same switches. Its Limitless switch does nothing in Coop. Not tested in Coop with these tools." }
   ]
 }
